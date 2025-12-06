@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Products - Fruit & Flower Shop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-filter"></i> Filters</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Product Type Filter -->
+                    <h6 class="fw-bold mb-3">Product Type</h6>
+                    <div class="list-group mb-4">
+                        <a href="{{ url_for('products') }}" 
+                           class="list-group-item list-group-item-action {{ 'active' if current_type == 'all' }}">
+                            <i class="fas fa-th"></i> All Products
+                        </a>
+                        <a href="{{ url_for('products', type='fruit') }}" 
+                           class="list-group-item list-group-item-action {{ 'active' if current_type == 'fruit' }}">
+                            <i class="fas fa-apple-alt text-danger"></i> Fruits
+                        </a>
+                        <a href="{{ url_for('products', type='flower') }}" 
+                           class="list-group-item list-group-item-action {{ 'active' if current_type == 'flower' }}">
+                            <i class="fas fa-spa text-pink"></i> Flowers
+                        </a>
+                    </div>
+
+                    <!-- Categories Filter -->
+                    <h6 class="fw-bold mb-3">Categories</h6>
+                    <div class="list-group">
+                        {% for category in categories %}
+                        <a href="{{ url_for('products', category=category.id) }}" 
+                           class="list-group-item list-group-item-action {{ 'active' if current_category == category.id|string }}">
+                            {{ category.name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold mb-0">
+                    {% if current_type == 'fruit' %}
+                        <i class="fas fa-apple-alt text-danger"></i> Fruits
+                    {% elif current_type == 'flower' %}
+                        <i class="fas fa-spa text-pink"></i> Flowers
+                    {% else %}
+                        All Products
+                    {% endif %}
+                </h2>
+                <span class="badge bg-success fs-6">{{ products|length }} Products</span>
+            </div>
+
+            {% if search %}
+            <div class="alert alert-info">
+                Showing results for: <strong>"{{ search }}"</strong>
+                <a href="{{ url_for('products') }}" class="btn btn-sm btn-outline-info ms-2">Clear</a>
+            </div>
+            {% endif %}
+
+            <!-- Products Grid -->
+            <div class="row g-4">
+                {% for product in products %}
+                <div class="col-6 col-md-4">
+                    <div class="card product-card h-100">
+                        <div class="product-image-container">
+                            {% if product.image %}
+                                <img src="{{ url_for('static', filename='images/' + product.image) }}" 
+                                     class="card-img-top product-image" alt="{{ product.name }}">
+                            {% else %}
+                                <div class="placeholder-image d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-{% if product.product_type == 'fruit' %}apple-alt text-warning{% else %}spa text-pink{% endif %} fa-4x"></i>
+                                </div>
+                            {% endif %}
+                            {% if product.discount_price %}
+                                <span class="badge bg-danger position-absolute top-0 start-0 m-2">SALE</span>
+                            {% endif %}
+                            {% if not product.stock %}
+                                <div class="out-of-stock-overlay">
+                                    <span class="badge bg-dark fs-6">Out of Stock</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            <span class="badge bg-{{ 'warning' if product.product_type == 'fruit' else 'info' }} mb-2">
+                                {{ product.product_type|capitalize }}
+                            </span>
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="card-text text-muted small">{{ product.description[:80] }}{% if product.description|length > 80 %}...{% endif %}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    {% if product.discount_price %}
+                                        <span class="text-decoration-line-through text-muted">${{ "%.2f"|format(product.price) }}</span>
+                                        <span class="text-success fw-bold fs-5">${{ "%.2f"|format(product.discount_price) }}</span>
+                                    {% else %}
+                                        <span class="text-success fw-bold fs-5">${{ "%.2f"|format(product.price) }}</span>
+                                    {% endif %}
+                                </div>
+                                <span class="badge bg-{{ 'success' if product.stock > 0 else 'danger' }}">
+                                    {{ 'In Stock' if product.stock > 0 else 'Out of Stock' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-success">
+                                    <i class="fas fa-eye"></i> View Details
+                                </a>
+                                {% if current_user.is_authenticated and product.stock > 0 %}
+                                <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fas fa-cart-plus"></i> Add to Cart
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle fa-2x mb-3"></i>
+                        <p class="mb-0">No products found. Try a different search or filter.</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

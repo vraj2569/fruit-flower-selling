@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Fruit & Flower Shop{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section position-relative">
+    <div class="hero-overlay"></div>
+    <div class="container position-relative py-5">
+        <div class="row align-items-center min-vh-50">
+            <div class="col-lg-6 text-white py-5">
+                <h1 class="display-4 fw-bold mb-4">Fresh Fruits & Beautiful Flowers</h1>
+                <p class="lead mb-4">Discover the finest selection of organic fruits and stunning flower arrangements. 
+                Delivered fresh to your doorstep.</p>
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('products', type='fruit') }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-apple-alt"></i> Shop Fruits
+                    </a>
+                    <a href="{{ url_for('products', type='flower') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-spa"></i> Shop Flowers
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="feature-icon bg-success text-white rounded-circle mb-3 mx-auto">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h5>Free Delivery</h5>
+                    <p class="text-muted small">On orders over $50</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="feature-icon bg-success text-white rounded-circle mb-3 mx-auto">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h5>100% Fresh</h5>
+                    <p class="text-muted small">Guaranteed quality</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="feature-icon bg-success text-white rounded-circle mb-3 mx-auto">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h5>Same Day Delivery</h5>
+                    <p class="text-muted small">Order before 2pm</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="feature-icon bg-success text-white rounded-circle mb-3 mx-auto">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h5>24/7 Support</h5>
+                    <p class="text-muted small">Here to help you</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Featured Products</h2>
+            <p class="text-muted">Handpicked selections just for you</p>
+        </div>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-6 col-md-3">
+                <div class="card product-card h-100">
+                    <div class="product-image-container">
+                        {% if product.image %}
+                            <img src="{{ url_for('static', filename='images/' + product.image) }}" 
+                                 class="card-img-top product-image" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="placeholder-image d-flex align-items-center justify-content-center">
+                                <i class="fas fa-{% if product.product_type == 'fruit' %}apple-alt{% else %}spa{% endif %} fa-3x text-muted"></i>
+                            </div>
+                        {% endif %}
+                        {% if product.discount_price %}
+                            <span class="badge bg-danger position-absolute top-0 start-0 m-2">SALE</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <span class="badge bg-{{ 'warning' if product.product_type == 'fruit' else 'pink' }} mb-2">
+                            {{ product.product_type|capitalize }}
+                        </span>
+                        <h6 class="card-title">{{ product.name }}</h6>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                {% if product.discount_price %}
+                                    <span class="text-decoration-line-through text-muted small">${{ "%.2f"|format(product.price) }}</span>
+                                    <span class="text-success fw-bold">${{ "%.2f"|format(product.discount_price) }}</span>
+                                {% else %}
+                                    <span class="text-success fw-bold">${{ "%.2f"|format(product.price) }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-success btn-sm w-100">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="category-card category-fruits position-relative overflow-hidden rounded-4">
+                    <div class="category-overlay"></div>
+                    <div class="category-content position-relative p-4 text-white">
+                        <h3 class="fw-bold mb-3">
+                            <i class="fas fa-apple-alt"></i> Fresh Fruits
+                        </h3>
+                        <p>Organic and farm-fresh fruits for healthy living</p>
+                        <a href="{{ url_for('products', type='fruit') }}" class="btn btn-light">
+                            Shop Now <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="category-card category-flowers position-relative overflow-hidden rounded-4">
+                    <div class="category-overlay"></div>
+                    <div class="category-content position-relative p-4 text-white">
+                        <h3 class="fw-bold mb-3">
+                            <i class="fas fa-spa"></i> Beautiful Flowers
+                        </h3>
+                        <p>Stunning arrangements for every occasion</p>
+                        <a href="{{ url_for('products', type='flower') }}" class="btn btn-light">
+                            Shop Now <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fruits Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold"><i class="fas fa-apple-alt text-danger"></i> Fresh Fruits</h3>
+            <a href="{{ url_for('products', type='fruit') }}" class="btn btn-outline-success">View All</a>
+        </div>
+        <div class="row g-4">
+            {% for product in fruits %}
+            <div class="col-6 col-md-3">
+                <div class="card product-card h-100">
+                    <div class="product-image-container">
+                        {% if product.image %}
+                            <img src="{{ url_for('static', filename='images/' + product.image) }}" 
+                                 class="card-img-top product-image" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="placeholder-image d-flex align-items-center justify-content-center">
+                                <i class="fas fa-apple-alt fa-3x text-warning"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ product.name }}</h6>
+                        <p class="text-success fw-bold">${{ "%.2f"|format(product.final_price) }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-success btn-sm w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Flowers Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold"><i class="fas fa-spa text-pink"></i> Beautiful Flowers</h3>
+            <a href="{{ url_for('products', type='flower') }}" class="btn btn-outline-success">View All</a>
+        </div>
+        <div class="row g-4">
+            {% for product in flowers %}
+            <div class="col-6 col-md-3">
+                <div class="card product-card h-100">
+                    <div class="product-image-container">
+                        {% if product.image %}
+                            <img src="{{ url_for('static', filename='images/' + product.image) }}" 
+                                 class="card-img-top product-image" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="placeholder-image d-flex align-items-center justify-content-center">
+                                <i class="fas fa-spa fa-3x text-pink"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">{{ product.name }}</h6>
+                        <p class="text-success fw-bold">${{ "%.2f"|format(product.final_price) }}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-success btn-sm w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter -->
+<section class="py-5 bg-success text-white">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 text-center">
+                <h3 class="fw-bold mb-3">Subscribe to Our Newsletter</h3>
+                <p class="mb-4">Get updates on new arrivals and special offers!</p>
+                <form class="row g-2 justify-content-center">
+                    <div class="col-auto">
+                        <input type="email" class="form-control form-control-lg" placeholder="Enter your email">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-light btn-lg">Subscribe</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
